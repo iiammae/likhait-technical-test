@@ -16,12 +16,21 @@ RSpec.describe "Api::Expenses", type: :request do
       expect(json.length).to eq(2)
     end
 
-    it "returns expenses in descending order by created_at" do
+    it "returns expenses in descending order by date, not creation time" do
+      # expense3 and expense4 are both created after expense1/expense2 (so
+      # they have the latest created_at values), but their expense dates
+      # are older. Ordering by created_at alone would incorrectly put them
+      # first; ordering by date correctly puts them last.
+      expense3 = Expense.create!(description: "Old Purchase", amount: 20.00, category: food_category, date: 10.days.ago.to_date)
+      expense4 = Expense.create!(description: "Recent Purchase", amount: 30.00, category: food_category, date: 1.day.ago.to_date)
+
       get "/api/expenses"
 
       json = JSON.parse(response.body)
-      expect(json.first["id"]).to eq(expense2.id)
-      expect(json.last["id"]).to eq(expense1.id)
+      returned_ids = json.map { |e| e["id"] }
+
+      expect(returned_ids.index(expense2.id)).to be < returned_ids.index(expense4.id)
+      expect(returned_ids.index(expense4.id)).to be < returned_ids.index(expense3.id)
     end
   end
 
