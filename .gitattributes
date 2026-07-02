@@ -1,0 +1,4 @@
+# Force LF line endings for scripts that run inside Linux containers.
+# Without this, Windows checkouts with core.autocrlf=true corrupt these
+# files' shebang lines (e.g. "#!/bin/bash -e\r"), breaking Docker builds.
+backend/bin/* text eol=lf
