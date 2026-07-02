@@ -19,29 +19,33 @@ export function Button({
   disabled,
   ...props
 }: ButtonProps) {
+  const [isHovered, setIsHovered] = React.useState(false);
+
   const getVariantStyles = () => {
     switch (variant) {
       case "primary":
         return {
-          backgroundColor: COLORS.primary.p06,
+          backgroundColor: isHovered ? COLORS.primary.p07 : COLORS.primary.p06,
           color: "white",
           border: "none",
         };
       case "secondary":
         return {
-          backgroundColor: COLORS.secondary.s02,
+          backgroundColor: isHovered
+            ? COLORS.secondary.s03
+            : COLORS.secondary.s02,
           color: COLORS.text.primary,
           border: `1px solid ${COLORS.border}`,
         };
       case "danger":
         return {
-          backgroundColor: COLORS.danger,
+          backgroundColor: isHovered ? COLORS.red.re07 : COLORS.danger,
           color: "white",
           border: "none",
         };
       case "success":
         return {
-          backgroundColor: COLORS.success,
+          backgroundColor: isHovered ? COLORS.green.gr07 : COLORS.success,
           color: "white",
           border: "none",
         };
@@ -75,7 +79,13 @@ export function Button({
   };
 
   return (
-    <button style={styles} disabled={disabled} {...props}>
+    <button
+      style={styles}
+      disabled={disabled}
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
+      {...props}
+    >
       {children}
     </button>
   );
